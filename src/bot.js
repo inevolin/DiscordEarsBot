@@ -45,12 +45,17 @@ async function resolveUser(client, userId) {
 
 function attachReceiver(connection, guildId, ctx) {
     const receiver = connection.receiver;
-    receiver.speaking.on('start', async (userId) => {
+    // @discordjs/voice emits 'start' while handling the first audio packet and
+    // only delivers packets to subscriptions that already exist. Subscribe
+    // synchronously so the opening syllable is not dropped.
+    receiver.speaking.on('start', (userId) => {
         try {
             if (receiver.subscriptions && receiver.subscriptions.has(userId)) return;
 
-            const user = await resolveUser(ctx.client, userId);
-            if (ctx.config.ignoreBotAudio && user && user.bot) return;
+            const cached = ctx.client && ctx.client.users && ctx.client.users.cache
+                ? ctx.client.users.cache.get(userId)
+                : null;
+            if (ctx.config.ignoreBotAudio && cached && cached.bot) return;
 
             const audioStream = receiver.subscribe(userId, {
                 end: {
@@ -58,6 +63,10 @@ function attachReceiver(connection, guildId, ctx) {
                     duration: ctx.config.silenceMs,
                 },
             });
+
+            const userPromise = cached
+                ? Promise.resolve(cached)
+                : resolveUser(ctx.client, userId);
 
             const decoder = createDecoder();
             const chunks = [];
@@ -71,17 +80,19 @@ function attachReceiver(connection, guildId, ctx) {
             });
 
             audioStream.once('end', async () => {
-                const state = ctx.guildMap.get(guildId);
-                if (!state) return;
-                const pcm48 = chunks.length ? Buffer.concat(chunks) : Buffer.alloc(0);
-                const duration = discordPcmDurationSeconds(pcm48);
-                console.log('duration: ' + duration);
-                const gate = shouldTranscribe(duration, ctx.config.speechMethod);
-                if (!gate.ok) {
-                    console.log('skipping utterance: ' + gate.reason);
-                    return;
-                }
                 try {
+                    const user = await userPromise;
+                    if (ctx.config.ignoreBotAudio && user && user.bot) return;
+                    const state = ctx.guildMap.get(guildId);
+                    if (!state) return;
+                    const pcm48 = chunks.length ? Buffer.concat(chunks) : Buffer.alloc(0);
+                    const duration = discordPcmDurationSeconds(pcm48);
+                    console.log('duration: ' + duration);
+                    const gate = shouldTranscribe(duration, ctx.config.speechMethod);
+                    if (!gate.ok) {
+                        console.log('skipping utterance: ' + gate.reason);
+                        return;
+                    }
                     const pcm16 = convertDiscordPcmToStt(pcm48);
                     const text = await ctx.speech.transcribe(pcm16, state.selectedLang);
                     if (text) await postTranscript(state.textChannel, user, text);
@@ -189,7 +200,7 @@ function createBot(options = {}) {
     ctx.connect = options.connect || connect;
     ctx.disconnect = options.disconnect || disconnect;
 
-    client.on('ready', () => {
+    client.on('clientReady', () => {
         console.log(`Logged in as ${client.user.tag}!`);
     });
     client.on('messageCreate', async (msg) => {

@@ -150,6 +150,9 @@ function createWitaiClient(options = {}) {
             body: JSON.stringify({ lang: witaiLangFromSpeechLang(lang) }),
         });
         const raw = await response.text();
+        if (!response.ok) {
+            throw new Error(`Wit.ai language update HTTP ${response.status}: ${raw.slice(0, 300)}`);
+        }
         return parseMultijson(raw);
     }
 

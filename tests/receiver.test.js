@@ -105,4 +105,98 @@ describe('voice receiver harness', () => {
         await wait(50);
         assert.deepEqual(posted, ['Grace: still here']);
     });
+
+    it('subscribes synchronously so packets emitted on start are not lost', async () => {
+        const connection = createFakeConnection();
+        const posted = [];
+        const guildMap = new Map();
+        guildMap.set('guild-1', {
+            selectedLang: 'en',
+            textChannel: { send: async (line) => posted.push(line) },
+        });
+        const ctx = {
+            client: createFakeClient({
+                'user-1': { id: 'user-1', username: 'Ada', bot: false },
+            }),
+            config: { ignoreBotAudio: true, silenceMs: 50, speechMethod: 'vosk' },
+            speech: { transcribe: async () => 'good morning everyone' },
+            guildMap,
+        };
+        attachReceiver(connection, 'guild-1', ctx);
+
+        const packets = encodePcmToOpusFrames(generateStereoTone({ durationSec: 1.2, amplitude: 8000 }));
+        connection.receiver.speaking.emit('start', 'user-1');
+        const stream = connection.receiver.streams.get('user-1');
+        assert.ok(stream, 'receiver.subscribe must run before the start listener returns');
+        for (const packet of packets) stream.write(packet);
+        stream.end();
+        await wait(50);
+        assert.deepEqual(posted, ['Ada: good morning everyone']);
+    });
+
+    it('keeps opening packets while an uncached user is still being fetched', async () => {
+        const connection = createFakeConnection();
+        const posted = [];
+        const guildMap = new Map();
+        guildMap.set('guild-1', {
+            selectedLang: 'en',
+            textChannel: { send: async (line) => posted.push(line) },
+        });
+        const client = createFakeClient({});
+        client.users.fetch = async (id) => {
+            await wait(80);
+            return { id, username: 'Late', bot: false };
+        };
+        const ctx = {
+            client,
+            config: { ignoreBotAudio: true, silenceMs: 50, speechMethod: 'vosk' },
+            speech: { transcribe: async () => 'opening syllable kept' },
+            guildMap,
+        };
+        attachReceiver(connection, 'guild-1', ctx);
+
+        const packets = encodePcmToOpusFrames(generateStereoTone({ durationSec: 1.2, amplitude: 8000 }));
+        connection.receiver.speaking.emit('start', 'user-late');
+        const stream = connection.receiver.streams.get('user-late');
+        assert.ok(stream, 'subscribe must not wait for users.fetch');
+        for (const packet of packets) stream.write(packet);
+        stream.end();
+        await wait(150);
+        assert.deepEqual(posted, ['Late: opening syllable kept']);
+    });
+
+    it('skips an uncached bot after the utterance ends when ignoreBotAudio is on', async () => {
+        const connection = createFakeConnection();
+        const posted = [];
+        const guildMap = new Map();
+        guildMap.set('guild-1', {
+            selectedLang: 'en',
+            textChannel: { send: async (line) => posted.push(line) },
+        });
+        const client = createFakeClient({});
+        client.users.fetch = async (id) => ({ id, username: 'MusicBot', bot: true });
+        let transcribed = 0;
+        const ctx = {
+            client,
+            config: { ignoreBotAudio: true, silenceMs: 50, speechMethod: 'vosk' },
+            speech: {
+                transcribe: async () => {
+                    transcribed += 1;
+                    return 'should not post';
+                },
+            },
+            guildMap,
+        };
+        attachReceiver(connection, 'guild-1', ctx);
+
+        connection.receiver.speaking.emit('start', 'bot-late');
+        const stream = connection.receiver.streams.get('bot-late');
+        assert.ok(stream);
+        const packets = encodePcmToOpusFrames(generateStereoTone({ durationSec: 1.2, amplitude: 8000 }));
+        for (const packet of packets) stream.write(packet);
+        stream.end();
+        await wait(50);
+        assert.equal(transcribed, 0);
+        assert.equal(posted.length, 0);
+    });
 });
