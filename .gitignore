@@ -3,7 +3,8 @@ settings.json
 data/
 temp/
 screenlog*
-Dockerfile
+.venv/
+tests/fixtures/tmp-*
 
 # Logs
 logs

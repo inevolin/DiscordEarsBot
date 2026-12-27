@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+.git
+.github
+.venv
+data
+temp
+settings.json
+gspeech_key.json
+.env
+tests
+coverage
+*.md

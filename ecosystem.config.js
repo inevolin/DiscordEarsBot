@@ -1,12 +1,12 @@
 module.exports = {
-  apps : [{
-    name: __dirname.split('/').pop(),
+  apps: [{
+    name: 'discord-ears-bot',
     script: 'index.js',
     args: '',
     autorestart: true,
     log_date_format: 'HH:mm:ss',
-    watch: true,
-    ignore_watch : [".git", "temp", "data", "node_modules"],
+    watch: false,
+    ignore_watch: ['.git', 'temp', 'data', 'node_modules', '.venv'],
     max_memory_restart: '2G',
-  }]
+  }],
 };

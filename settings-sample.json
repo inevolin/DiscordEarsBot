@@ -1,5 +1,8 @@
 {
     "DISCORD_TOK": "",
     "WITAI_TOK": "",
-    "SPEECH_METHOD": ""
+    "SPEECH_METHOD": "vosk",
+    "SPEECH_LANG": "en-US",
+    "GOOGLE_APPLICATION_CREDENTIALS": "",
+    "IGNORE_BOT_AUDIO": true
 }
