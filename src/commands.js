@@ -111,15 +111,17 @@ async function handleMessage(msg, ctx) {
             if (ctx.speech.method === 'witai') {
                 try {
                     await ctx.speech.setLanguage(lang);
-                    await msg.reply(`Wit.ai language set to ${lang}.`);
                 } catch (err) {
                     await msg.reply('Error: ' + err.message);
+                    return { handled: true, action: 'lang_error', error: err };
                 }
             }
             const state = guildState(ctx, guildId);
             if (state) state.selectedLang = lang;
             ctx.defaultLang = lang;
-            if (ctx.speech.method !== 'witai') {
+            if (ctx.speech.method === 'witai') {
+                await msg.reply(`Wit.ai language set to ${lang}.`);
+            } else {
                 await msg.reply(`Language set to ${lang}.`);
             }
             return { handled: true, action: 'lang', lang };

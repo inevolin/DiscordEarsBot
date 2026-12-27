@@ -55,7 +55,7 @@ flowchart LR
 3. Enable these **Privileged Gateway Intents**:
    - Server Members Intent is optional
    - **Message Content Intent** (required for `*join` / `*leave`)
-4. Invite the bot with the `bot` scope and permissions to view channels, send messages, connect, and speak is not required. The bot joins muted and undeafened so it can receive audio.
+4. Invite the bot with the `bot` scope and permissions integer `3148800`: **View Channels**, **Send Messages**, **Connect**, and **Speak**. The bot joins muted and undeafened so it can receive audio.
 
 OAuth2 URL template:
 
@@ -237,7 +237,7 @@ npm run generate-fixtures
 
 ### Optional live Discord smoke test
 
-This is manual and only useful when you have a throwaway guild:
+This is manual and only useful when you have a throwaway guild. `ffmpeg` must be installed because the player bot uses it to decode and stream the WAV fixture:
 
 ```bash
 export DISCORD_TEST_TOKEN=...
@@ -248,7 +248,7 @@ export DISCORD_TEST_TEXT_CHANNEL_ID=...
 npm run test:live
 ```
 
-A player bot streams `tests/fixtures/hello-world.wav` into the voice channel over real Discord + DAVE. DiscordEarsBot transcribes it and the test asserts that a caption was posted. Both bots then disconnect. In GitHub, run the **Live Discord E2E** workflow (`workflow_dispatch`) after adding those values as repository secrets.
+A player bot streams `tests/fixtures/hello-world.wav` into the voice channel over real Discord + DAVE. DiscordEarsBot transcribes it and the test asserts that the full phrase `good morning everyone` was posted. The same run also sends `*help`, `*status`, `*lang`, `*lang en`, `*join`, and `*leave` and checks the bot's replies in the text channel. Both bots then disconnect. In GitHub, run the **Live Discord E2E** workflow (`workflow_dispatch`) after adding those values as repository secrets.
 
 CI (`.github/workflows/ci.yml`) runs `npm ci` and `npm test` on Node 22 and Node 24, then builds the Docker image.
 
