@@ -1,0 +1,11 @@
+services:
+  ears:
+    build: .
+    restart: unless-stopped
+    environment:
+      DISCORD_TOK: ${DISCORD_TOK:-}
+      SPEECH_METHOD: ${SPEECH_METHOD:-vosk}
+      SPEECH_LANG: ${SPEECH_LANG:-en-US}
+      WITAI_TOK: ${WITAI_TOK:-}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-}
+      IGNORE_BOT_AUDIO: ${IGNORE_BOT_AUDIO:-true}

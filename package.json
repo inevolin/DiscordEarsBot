@@ -1,35 +1,41 @@
 {
-  "name": "ears",
-  "version": "1.0.0",
-  "description": "",
+  "name": "discord-ears-bot",
+  "version": "2.0.0",
+  "description": "Live voice-channel captions for Discord. Speech-to-text for deaf and hard-of-hearing users, with searchable transcripts.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "node --test --test-timeout=180000 tests/*.test.js",
+    "test:live": "node tests/e2e-live.js",
+    "generate-fixtures": "node scripts/generate-fixtures.js"
   },
   "engines": {
-    "node": ">=12.x"
+    "node": ">=22.12.0"
   },
   "author": "Ilja Nevolin",
+  "contributors": [
+    "ScarVite",
+    "DoubleThoughtTheProgrammer"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/healzer/DiscordEarsBot.git"
+    "url": "git+https://github.com/inevolin/DiscordEarsBot.git"
   },
   "bugs": {
-    "url": "https://github.com/healzer/DiscordEarsBot/issues"
+    "url": "https://github.com/inevolin/DiscordEarsBot/issues"
   },
-  "homepage": "https://github.com/healzer/DiscordEarsBot#readme",
-  "license": "ISC",
+  "homepage": "https://github.com/inevolin/DiscordEarsBot#readme",
+  "license": "MIT",
   "dependencies": {
-    "@discordjs/node-pre-gyp": "^0.4.5",
-    "@discordjs/opus": "^0.9.0",
-    "@discordjs/voice": "^0.16.1",
-    "@google-cloud/speech": "^6.1.0",
-    "discord.js": "^14.14.1",
-    "node-witai-speech": "^1.0.2",
-    "opusscript": "^0.0.8",
-    "request": "^2.88.2",
-    "underscore": "^1.13.6",
+    "@discordjs/opus": "^0.10.0",
+    "@discordjs/voice": "^0.19.2",
+    "@google-cloud/speech": "^8.3.1",
+    "discord.js": "^14.27.0",
+    "libsodium-wrappers": "^0.7.15",
     "vosk": "^0.3.39"
+  },
+  "overrides": {
+    "ffi-napi": "npm:@napi-ffi/ffi-napi@4.0.8",
+    "ref-napi": "npm:@napi-ffi/ref-napi@3.0.10"
   }
 }
