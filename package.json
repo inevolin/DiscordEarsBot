@@ -1,7 +1,7 @@
 {
   "name": "discord-ears-bot",
   "version": "2.0.0",
-  "description": "Live voice-channel captions for Discord. Speech-to-text for deaf and hard-of-hearing users, with searchable transcripts.",
+  "description": "Live captions, voice commands, call notes, and AI bots for Discord. Speech-to-text for accessibility and searchable transcripts.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

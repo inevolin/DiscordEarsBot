@@ -38,7 +38,7 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
 ## 🎬 See It in Action
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="DiscordEarsBot live captions demo: *join, speech, Vosk transcript, *status, *leave" width="860" />
+  <img src="docs/assets/demo.gif" alt="DiscordEarsBot live captions demo" width="860" />
 </p>
 
 <p align="center">

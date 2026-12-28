@@ -2,7 +2,21 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { pcm16ToFloat32, createMoonshineEngine, extractText } = require('../src/stt/moonshine');
+const path = require('path');
+const { readWav } = require('./helpers/wav');
+const { encodePcmToOpusFramesPadded, decodeOpusPackets } = require('../src/audio/decode');
+const { convertDiscordPcmToStt } = require('../src/audio/convert');
+const { pcm16ToFloat32, silencePcm16, tonePcm16, trimSilence } = require('../src/stt/pcm');
+const { createMoonshineEngine, extractText } = require('../src/stt/moonshine');
+
+function prependSilence(pcm16, durationSec) {
+    return Buffer.concat([silencePcm16(durationSec), pcm16]);
+}
+
+function greetingPcm16() {
+    const wav = readWav(path.join(__dirname, 'fixtures', 'hello-world.wav'));
+    return convertDiscordPcmToStt(decodeOpusPackets(encodePcmToOpusFramesPadded(wav.pcm)).pcm);
+}
 
 describe('Moonshine STT engine', () => {
     it('converts 16-bit PCM into normalized Float32 samples', () => {
@@ -33,15 +47,57 @@ describe('Moonshine STT engine', () => {
                 };
             },
         });
-        const pcm = Buffer.alloc(8);
-        pcm.writeInt16LE(1000, 0);
-        const text = await engine.transcribe(pcm);
+        const text = await engine.transcribe(tonePcm16({ durationSec: 0.3 }));
         assert.equal(text, 'Good morning, everyone.');
         assert.equal(seen[0].task, 'automatic-speech-recognition');
         assert.equal(seen[0].model, 'onnx-community/moonshine-tiny-ONNX');
         assert.equal(seen[0].options.dtype, 'q8');
         assert.ok(seen[1].audio instanceof Float32Array);
-        assert.equal(seen[1].audio.length, 4);
+        assert.ok(seen[1].audio.length > 0);
+        engine.dispose();
+    });
+
+    it('trims 1.5 s of leading silence and keeps speech plus padding', async () => {
+        const speech = tonePcm16({ durationSec: 0.5, amplitude: 9000 });
+        const padded = prependSilence(speech, 1.5);
+        const trimmed = trimSilence(pcm16ToFloat32(padded));
+        assert.ok(trimmed);
+        const padSamples = Math.round(16000 * 0.5);
+        const speechSamples = Math.round(16000 * 0.5);
+        assert.ok(trimmed.length <= speechSamples + padSamples * 2 + 320);
+        assert.ok(trimmed.length >= speechSamples);
+        assert.ok(trimmed.length < pcm16ToFloat32(padded).length - 8000);
+
+        let seenLength = 0;
+        const engine = createMoonshineEngine({
+            cacheDir: '/tmp/ears-moonshine-trim',
+            log() {},
+            pipeline: async () => async (audio) => {
+                seenLength = audio.length;
+                return { text: 'Good morning everyone.' };
+            },
+        });
+        const text = await engine.transcribe(prependSilence(greetingPcm16(), 1.5));
+        assert.equal(text, 'Good morning everyone.');
+        assert.ok(seenLength > 0);
+        assert.ok(seenLength < pcm16ToFloat32(prependSilence(greetingPcm16(), 1.5)).length);
+        engine.dispose();
+    });
+
+    it('returns null for pure silence without running inference', async () => {
+        let calls = 0;
+        const engine = createMoonshineEngine({
+            cacheDir: '/tmp/ears-moonshine-silence',
+            log() {},
+            pipeline: async () => async () => {
+                calls += 1;
+                return { text: 'should not run' };
+            },
+        });
+        const text = await engine.transcribe(silencePcm16(2));
+        assert.equal(text, null);
+        assert.equal(calls, 0);
+        assert.equal(engine.isLoaded(), false);
         engine.dispose();
     });
 
@@ -53,7 +109,7 @@ describe('Moonshine STT engine', () => {
             pipeline: async () => async (audio) => {
                 calls += 1;
                 assert.ok(audio instanceof Float32Array);
-                assert.equal(audio.length, 16000);
+                assert.ok(audio.length > 0);
                 return { text: '' };
             },
         });
@@ -72,5 +128,23 @@ describe('Moonshine STT engine', () => {
         assert.equal(extractText({ text: ' hello ' }), 'hello');
         assert.equal(extractText([{ text: 'a' }, { text: 'b' }]), 'a b');
         assert.equal(extractText(''), null);
+    });
+
+    it('transcribes clean speech and 1.5 s leading silence with real Moonshine', async () => {
+        const engine = createMoonshineEngine({
+            cacheDir: path.join(__dirname, '..', '.cache', 'moonshine'),
+        });
+        const clean = greetingPcm16();
+        const cleanText = await engine.transcribe(clean);
+        const paddedText = await engine.transcribe(prependSilence(clean, 1.5));
+        const longPadText = await engine.transcribe(prependSilence(clean, 2.0));
+        const silenceText = await engine.transcribe(silencePcm16(1.5));
+        engine.dispose();
+
+        const normalize = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        assert.match(normalize(cleanText), /good morning everyone/);
+        assert.match(normalize(paddedText), /good morning everyone/);
+        assert.match(normalize(longPadText), /good morning everyone/);
+        assert.equal(silenceText, null);
     });
 });

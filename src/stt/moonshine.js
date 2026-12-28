@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('../config');
-const { pcm16ToFloat32, silencePcm16 } = require('./pcm');
+const { pcm16ToFloat32, tonePcm16, trimSilence } = require('./pcm');
 
 const DEFAULT_MODEL = 'onnx-community/moonshine-base-ONNX';
 const DEFAULT_DTYPE = 'q8';
@@ -123,8 +123,9 @@ function createMoonshineEngine(options = {}) {
 
     async function transcribe(pcm16Mono) {
         return enqueue(async () => {
+            const samples = trimSilence(pcm16ToFloat32(pcm16Mono));
+            if (!samples || !samples.length) return null;
             const pipe = await loadPipeline();
-            const samples = pcm16ToFloat32(pcm16Mono);
             const output = await pipe(samples);
             return extractText(output);
         });
@@ -132,7 +133,7 @@ function createMoonshineEngine(options = {}) {
 
     async function selfTest() {
         const started = Date.now();
-        await transcribe(silencePcm16(1));
+        await transcribe(tonePcm16({ durationSec: 0.4 }));
         return {
             ok: true,
             inferMs: Date.now() - started,
@@ -191,6 +192,7 @@ module.exports = {
     DEFAULT_DTYPE,
     createMoonshineEngine,
     pcm16ToFloat32,
+    trimSilence,
     extractText,
     resolveCacheDir,
     isModelCached,

@@ -37,7 +37,7 @@ const REQUIRED = [
     'DISCORD_TEST_TEXT_CHANNEL_ID',
 ];
 
-const WARMUP_SILENCE_MS = 1500;
+const WARMUP_SILENCE_MS = Number(process.env.WARMUP_SILENCE_MS || 1500);
 
 function normalizeTranscript(text) {
     return String(text || '')

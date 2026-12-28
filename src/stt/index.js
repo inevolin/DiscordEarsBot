@@ -93,7 +93,7 @@ function createSpeechEngine(config, overrides = {}) {
             lines.push(`**Cache:** ${info.cacheDir}`);
             lines.push(`**Loaded:** ${info.loaded ? 'yes' : 'not yet'}`);
             if (info.error) lines.push(`**Self-test:** FAILED: ${info.error}`);
-            else lines.push(`**Self-test:** OK, 1 s test clip decoded in ${info.inferMs} ms`);
+            else lines.push(`**Self-test:** OK, test clip decoded in ${info.inferMs} ms`);
         } else if (method === 'parakeet') {
             const info = await parakeet.status();
             lines.push(`**Model dir:** ${info.modelDir}`);
