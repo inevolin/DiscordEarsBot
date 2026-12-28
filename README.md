@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <strong>Live captions and voice commands for Discord.</strong><br />
-  DiscordEarsBot turns speech into text — so you can read the call, control your server, or trigger bot actions just by talking.<br />
+  <strong>Live captions, voice commands, and call notes for Discord.</strong><br />
+  DiscordEarsBot turns speech into text — so you can read the call, trigger bot actions, search later, or plug transcripts into AI.<br />
   Also great for friends who are deaf, hard of hearing, or just can’t use speakers.
 </p>
 
@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="#demo">Demo</a> ·
+  <a href="#use-cases">Use Cases</a> ·
   <a href="#why-use-it">Why Use It</a> ·
   <a href="#speech-engines">Speech Engines</a> ·
   <a href="#quick-start">Quick Start</a> ·
@@ -28,7 +29,7 @@
   <a href="#testing">Testing</a>
 </p>
 
-DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, it writes a line in chat like `username: hello everyone`. You can scroll back and search those captions later. Those same lines can power voice commands: another bot (or you) can watch the chat and run a server action when someone says a phrase.
+DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, it writes a line in chat like `username: hello everyone`. Those lines can run voice commands, save searchable call notes, feed an AI or custom bot, or show live captions.
 
 ---
 
@@ -44,6 +45,35 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
   Type <code>*join</code> while you are in a voice channel. Captions show up in the text channel as people talk.<br />
   <a href="docs/assets/demo.mp4">🔊 Watch / download the 720p demo video with sound (MP4)</a>
 </p>
+
+---
+
+<a id="use-cases"></a>
+
+## 🎯 What You Can Do
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>🗣️ Voice commands and server control</strong><br />
+      Talk, and a bot can run a command or action. Handy if you want a voice-controlled Discord bot.
+    </td>
+    <td width="50%" valign="top">
+      <strong>📝 Searchable call notes</strong><br />
+      Keep a text log of gaming sessions, study groups, or team standups. Scroll back and search later.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>🤖 AI and custom bot starter kit</strong><br />
+      Plug the live transcripts into an AI assistant, translator, or moderation bot.
+    </td>
+    <td width="50%" valign="top">
+      <strong>♿ Accessibility and quiet rooms</strong><br />
+      Live captions for deaf or hard-of-hearing friends, or anyone without speakers or headphones.
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -64,8 +94,8 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>💬 Live captions and voice commands</strong><br />
-      Each person gets searchable captions in chat. Use those lines to build voice-controlled bots or trigger server actions from what people say. Also super useful for friends who are deaf, hard of hearing, or can’t use speakers.
+      <strong>💬 Fast live captions for everyone in the call</strong><br />
+      Each person gets their own captions in chat. Easy to read along, then search later.
     </td>
     <td width="50%" valign="top">
       <strong>🚀 Easy to run with Node.js or Docker</strong><br />
@@ -399,5 +429,5 @@ Original bot and accessibility mission: [Ilya Nevolin](https://github.com/inevol
 [MIT](LICENSE)
 
 <p align="center">
-  <sub>Invite the bot, type <code>*join</code>, and read along.</sub>
+  <sub>Invite the bot, type <code>*join</code>, and use the captions for commands, notes, bots, or reading along.</sub>
 </p>
