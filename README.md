@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <strong>Live captions for Discord voice chats.</strong><br />
-  The bot joins your call, listens, and types what people say into a text channel.<br />
-  Great for friends who are deaf, hard of hearing, or just can’t use speakers.
+  <strong>Live captions and voice commands for Discord.</strong><br />
+  DiscordEarsBot turns speech into text — so you can read the call, control your server, or trigger bot actions just by talking.<br />
+  Also great for friends who are deaf, hard of hearing, or just can’t use speakers.
 </p>
 
 ⭐ **If you like this project, give it a star at the top right — it really helps!**
@@ -28,7 +28,7 @@
   <a href="#testing">Testing</a>
 </p>
 
-DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, it writes a line in chat like `username: hello everyone`. You can scroll back and search those captions later.
+DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, it writes a line in chat like `username: hello everyone`. You can scroll back and search those captions later. Those same lines can power voice commands: another bot (or you) can watch the chat and run a server action when someone says a phrase.
 
 ---
 
@@ -64,8 +64,8 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>💬 Fast live captions for everyone in the call</strong><br />
-      Each person gets their own captions. Super useful for friends who are deaf, hard of hearing, or can’t use speakers.
+      <strong>💬 Live captions and voice commands</strong><br />
+      Each person gets searchable captions in chat. Use those lines to build voice-controlled bots or trigger server actions from what people say. Also super useful for friends who are deaf, hard of hearing, or can’t use speakers.
     </td>
     <td width="50%" valign="top">
       <strong>🚀 Easy to run with Node.js or Docker</strong><br />
