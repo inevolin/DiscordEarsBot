@@ -5,6 +5,8 @@ npm-debug.log
 .venv
 data
 temp
+models
+.cache
 settings.json
 gspeech_key.json
 .env

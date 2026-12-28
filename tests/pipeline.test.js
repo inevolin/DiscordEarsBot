@@ -65,7 +65,7 @@ describe('offline audio pipeline E2E', () => {
     it('skips sub-second cloud clips and over-long cloud clips after conversion', () => {
         const shortClip = pipelineFromWav('short.wav');
         assert.ok(shortClip.durationSec <= 1.2);
-        assert.equal(shouldTranscribe(0.5, 'witai').ok, false);
+        assert.equal(shouldTranscribe(0.5, 'openai').ok, false);
         assert.equal(shouldTranscribe(20, 'google').reason, 'too_long');
         assert.equal(shouldTranscribe(20, 'vosk').ok, true);
     });

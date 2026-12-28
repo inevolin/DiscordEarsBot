@@ -6,7 +6,7 @@ on:
 jobs:
   live-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +23,7 @@ jobs:
           DISCORD_TEST_GUILD_ID: ${{ secrets.DISCORD_TEST_GUILD_ID }}
           DISCORD_TEST_VOICE_CHANNEL_ID: ${{ secrets.DISCORD_TEST_VOICE_CHANNEL_ID }}
           DISCORD_TEST_TEXT_CHANNEL_ID: ${{ secrets.DISCORD_TEST_TEXT_CHANNEL_ID }}
-          SPEECH_METHOD: vosk
+          SPEECH_METHOD: moonshine
           SPEECH_LANG: en
         run: |
           missing=0

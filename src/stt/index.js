@@ -2,15 +2,19 @@
 
 const { createVoskEngine } = require('./vosk');
 const { createWhisperEngine } = require('./whisper');
-const { createWitaiClient } = require('./witai');
 const { createGoogleClient } = require('./google');
+const { createMoonshineEngine } = require('./moonshine');
+const { createParakeetEngine } = require('./parakeet');
+const { createOpenAiClient } = require('./openai');
 
 function createSpeechEngine(config, overrides = {}) {
     const method = config.speechMethod;
     let vosk = null;
     let whisper = null;
-    let witai = null;
     let google = null;
+    let moonshine = null;
+    let parakeet = null;
+    let openai = null;
 
     if (method === 'vosk') {
         vosk = overrides.vosk || createVoskEngine();
@@ -19,22 +23,37 @@ function createSpeechEngine(config, overrides = {}) {
             python: config.whisperPython,
             model: config.whisperModel,
         });
-    } else if (method === 'witai') {
-        witai = overrides.witai || createWitaiClient({
-            token: config.witaiToken,
-            apiUrl: config.witaiApiUrl,
-        });
     } else if (method === 'google') {
         google = overrides.google || createGoogleClient({
             credentialsPath: config.googleCredentialsPath,
+        });
+    } else if (method === 'moonshine') {
+        moonshine = overrides.moonshine || createMoonshineEngine({
+            model: config.moonshineModel,
+            dtype: config.moonshineDtype,
+            cacheDir: config.moonshineCacheDir,
+        });
+    } else if (method === 'parakeet') {
+        parakeet = overrides.parakeet || createParakeetEngine({
+            modelDir: config.parakeetModelDir,
+            modelUrl: config.parakeetModelUrl,
+        });
+    } else if (method === 'openai' || method === 'groq') {
+        openai = overrides.openai || createOpenAiClient({
+            provider: method,
+            baseUrl: config.openaiBaseUrl,
+            apiKey: config.openaiApiKey,
+            model: config.openaiModel,
         });
     }
 
     async function transcribe(pcm16Mono, lang) {
         if (method === 'vosk') return vosk.transcribe(pcm16Mono, lang);
         if (method === 'whisper') return whisper.transcribe(pcm16Mono, lang);
-        if (method === 'witai') return witai.transcribe(pcm16Mono);
         if (method === 'google') return google.transcribe(pcm16Mono, lang);
+        if (method === 'moonshine') return moonshine.transcribe(pcm16Mono, lang);
+        if (method === 'parakeet') return parakeet.transcribe(pcm16Mono, lang);
+        if (method === 'openai' || method === 'groq') return openai.transcribe(pcm16Mono, lang);
         throw new Error(`Unsupported speech method: ${method}`);
     }
 
@@ -68,30 +87,37 @@ function createSpeechEngine(config, overrides = {}) {
         } else if (method === 'google') {
             lines.push(`**Google credentials:** ${config.googleCredentialsPath}`);
             lines.push(`**Client initialized:** ${google.isInitialized() ? 'yes' : 'not yet (lazy)'}`);
-        } else if (method === 'witai') {
-            lines.push('**Wit.ai:** native fetch client ready');
+        } else if (method === 'moonshine') {
+            const info = await moonshine.status();
+            lines.push(`**Model:** ${info.model} (${info.dtype})`);
+            lines.push(`**Cache:** ${info.cacheDir}`);
+            lines.push(`**Loaded:** ${info.loaded ? 'yes' : 'not yet'}`);
+            if (info.error) lines.push(`**Self-test:** FAILED: ${info.error}`);
+            else lines.push(`**Self-test:** OK, test clip decoded in ${info.inferMs} ms`);
+        } else if (method === 'parakeet') {
+            const info = await parakeet.status();
+            lines.push(`**Model dir:** ${info.modelDir}`);
+            lines.push(`**Loaded:** ${info.loaded ? 'yes' : 'not yet'}`);
+            if (info.error) lines.push(`**Self-test:** FAILED: ${info.error}`);
+            else lines.push(`**Self-test:** OK, 1 s test clip decoded in ${info.inferMs} ms`);
+        } else if (method === 'openai' || method === 'groq') {
+            const info = await openai.status();
+            lines.push(`**Endpoint:** ${info.endpoint}`);
+            lines.push(`**Model:** ${info.model}`);
+            lines.push(`**API key:** ${info.hasApiKey ? 'set' : 'not set (local server)'}`);
         }
         return lines.join('\n');
     }
 
     async function setLanguage(lang) {
-        if (method === 'witai') {
-            const apps = await witai.listApps();
-            if (!Array.isArray(apps) || !apps.length) {
-                throw new Error('No Wit.ai apps found for this token.');
-            }
-            const results = [];
-            for (const app of apps) {
-                results.push(await witai.updateAppLang(app.id, lang));
-            }
-            return results;
-        }
         return lang;
     }
 
     function dispose() {
         if (vosk) vosk.dispose();
         if (whisper) whisper.stop();
+        if (moonshine) moonshine.dispose();
+        if (parakeet) parakeet.dispose();
     }
 
     return {
@@ -102,8 +128,10 @@ function createSpeechEngine(config, overrides = {}) {
         dispose,
         vosk,
         whisper,
-        witai,
         google,
+        moonshine,
+        parakeet,
+        openai,
     };
 }
 

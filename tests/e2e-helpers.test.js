@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { EventEmitter } = require('events');
-const { waitUntilReady, prependSilence } = require('./e2e-live');
+const { waitUntilReady, prependSilence, transcriptMatchesGreeting } = require('./e2e-live');
 const { readWav } = require('./helpers/wav');
 
 describe('live E2E helpers', () => {
@@ -46,5 +46,12 @@ describe('live E2E helpers', () => {
         } finally {
             try { fs.unlinkSync(dest); } catch { /* ignore */ }
         }
+    });
+
+    it('matches Moonshine captions even when punctuation and capitalization differ', () => {
+        assert.equal(transcriptMatchesGreeting('Ada: Good morning, everyone.'), true);
+        assert.equal(transcriptMatchesGreeting('Ada: Good morning everyone.'), true);
+        assert.equal(transcriptMatchesGreeting('Ada: good morning everyone'), true);
+        assert.equal(transcriptMatchesGreeting('Ada: hello there'), false);
     });
 });

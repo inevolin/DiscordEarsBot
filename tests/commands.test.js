@@ -77,11 +77,11 @@ describe('Discord command handling', () => {
         assert.match(msg.replies[0], /de-DE/);
     });
 
-    it('updates language with *lang when Wit.ai accepts the change', async () => {
+    it('sets language with *lang for moonshine and openai', async () => {
         const ctx = createCtx({
             speech: {
-                method: 'witai',
-                status: async (lang) => `**Speech method:** witai\n**Language:** ${lang}`,
+                method: 'moonshine',
+                status: async (lang) => `**Speech method:** moonshine\n**Language:** ${lang}`,
                 setLanguage: async (lang) => lang,
             },
         });
@@ -92,27 +92,7 @@ describe('Discord command handling', () => {
         assert.equal(result.action, 'lang');
         assert.equal(ctx.defaultLang, 'de');
         assert.equal(ctx.guildMap.get('guild-1').selectedLang, 'de');
-        assert.match(msg.replies[0], /Wit\.ai language set to de/);
-    });
-
-    it('does not mutate language when Wit.ai rejects *lang', async () => {
-        const ctx = createCtx({
-            speech: {
-                method: 'witai',
-                status: async (lang) => `**Speech method:** witai\n**Language:** ${lang}`,
-                setLanguage: async () => {
-                    throw new Error('unsupported language');
-                },
-            },
-        });
-        ctx.guildMap.set('guild-1', { selectedLang: 'en' });
-        ctx.defaultLang = 'en';
-        const msg = createFakeMessage({ content: '*lang xx' });
-        const result = await handleMessage(msg, ctx);
-        assert.equal(result.action, 'lang_error');
-        assert.equal(ctx.defaultLang, 'en');
-        assert.equal(ctx.guildMap.get('guild-1').selectedLang, 'en');
-        assert.match(msg.replies[0], /unsupported language/);
+        assert.match(msg.replies[0], /Language set to de/);
     });
 
     it('posts username: transcript lines', async () => {

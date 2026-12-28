@@ -4,8 +4,20 @@ services:
     restart: unless-stopped
     environment:
       DISCORD_TOK: ${DISCORD_TOK:-}
-      SPEECH_METHOD: ${SPEECH_METHOD:-vosk}
+      SPEECH_METHOD: ${SPEECH_METHOD:-moonshine}
       SPEECH_LANG: ${SPEECH_LANG:-en-US}
-      WITAI_TOK: ${WITAI_TOK:-}
+      MOONSHINE_MODEL: ${MOONSHINE_MODEL:-onnx-community/moonshine-base-ONNX}
+      MOONSHINE_DTYPE: ${MOONSHINE_DTYPE:-q8}
+      MOONSHINE_CACHE_DIR: ${MOONSHINE_CACHE_DIR:-/app/.cache/moonshine}
+      PARAKEET_MODEL_DIR: ${PARAKEET_MODEL_DIR:-/app/models/parakeet}
+      PARAKEET_MODEL_URL: ${PARAKEET_MODEL_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
       GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-}
       IGNORE_BOT_AUDIO: ${IGNORE_BOT_AUDIO:-true}
+    volumes:
+      - ./.cache:/app/.cache
+      - ./models:/app/models

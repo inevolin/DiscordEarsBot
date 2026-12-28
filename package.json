@@ -1,7 +1,7 @@
 {
   "name": "discord-ears-bot",
   "version": "2.0.0",
-  "description": "Live voice-channel captions for Discord. Speech-to-text for deaf and hard-of-hearing users, with searchable transcripts.",
+  "description": "Live captions, voice commands, call notes, and AI bots for Discord. Speech-to-text for accessibility and searchable transcripts.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -30,9 +30,13 @@
     "@discordjs/opus": "^0.10.0",
     "@discordjs/voice": "^0.19.2",
     "@google-cloud/speech": "^8.3.1",
+    "@huggingface/transformers": "^4.3.2",
     "discord.js": "^14.27.0",
     "libsodium-wrappers": "^0.7.15",
     "vosk": "^0.3.39"
+  },
+  "optionalDependencies": {
+    "sherpa-onnx-node": "^2.0.4"
   },
   "overrides": {
     "ffi-napi": "npm:@napi-ffi/ffi-napi@4.0.8",
