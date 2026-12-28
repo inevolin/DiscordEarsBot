@@ -89,7 +89,7 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
     </td>
     <td width="50%" valign="top">
       <strong>💸 Free and private by default</strong><br />
-      Runs right on your own computer for free — no API keys needed, and your voice stays private. Vosk is the default speech engine.
+      Runs right on your own computer for free — no API keys needed, and your voice stays private. Moonshine is the default speech engine.
     </td>
   </tr>
   <tr>
@@ -105,7 +105,7 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
   <tr>
     <td width="50%" valign="top">
       <strong>🧪 Tested automatically</strong><br />
-      43 built-in tests run on your computer with no Discord login. There is also an optional live Discord test.
+      Built-in tests run on your computer with no Discord login. There is also an optional live Discord test.
     </td>
     <td width="50%" valign="top">
       <strong>💚 Clean and open source</strong><br />
@@ -120,20 +120,56 @@ DiscordEarsBot sits in a voice channel like a quiet friend. When someone talks, 
 
 ## 🎙️ Pick Your Speech Engine
 
-A speech engine is the part that turns talking into text. Set `SPEECH_METHOD` to `vosk` (default), `whisper`, `witai`, or `google`.
+A speech engine is the part that turns talking into text. Set `SPEECH_METHOD` to `moonshine` (default), `parakeet`, `openai`, `groq`, `whisper`, `vosk`, or `google`.
 
 | Engine | Free? | Runs on your PC? | How easy to set up? | Best for |
 | --- | --- | --- | --- | --- |
-| **Vosk (Default)** | Yes | Yes | Super easy — English is already included | Private captions with zero extra setup |
-| **Faster-Whisper** | Yes | Yes | A bit more work — you install Python extras | Better local accuracy |
-| **Wit.ai** | Yes, with a usage limit | No — it uses Meta’s cloud | Easy — paste one token | Light cloud captions |
+| **Moonshine (Default)** | Yes | Yes | Super easy — the model downloads once | Fast private captions with punctuation |
+| **Parakeet TDT** | Yes | Yes | Easy — the bot can download the model | Best local accuracy |
+| **OpenAI / Groq / Local Server** | Cloud is paid; local servers can be free | Optional | Paste a key, or point at a local server | Modern cloud captions |
+| **Faster-Whisper** | Yes | Yes | A bit more work — you install Python extras | Local Whisper models |
+| **Vosk (Low-RAM Fallback)** | Yes | Yes | Super easy — English is already included | Older PCs with less memory |
 | **Google Cloud** | Paid | No — it uses Google’s cloud | Needs a Google Cloud account and a key file | Strong cloud accuracy |
 
-### Vosk (default)
+### Moonshine (default)
 
-This repo already includes a small English model in `vosk_models/en`.
+Moonshine runs in Node.js. No Python needed. The first start downloads `onnx-community/moonshine-base-ONNX` (about 63 MB) and then reuses the cache.
 
-Want another language? Download a model from [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models), unpack it into `vosk_models/<code>` (for example `vosk_models/de`), then type `*lang de` or start with `SPEECH_LANG=de`.
+```bash
+export SPEECH_METHOD=moonshine
+export MOONSHINE_MODEL=onnx-community/moonshine-base-ONNX
+# export MOONSHINE_MODEL=onnx-community/moonshine-tiny-ONNX   # smaller and faster
+npm start
+```
+
+Want a smaller download? Set `MOONSHINE_MODEL=onnx-community/moonshine-tiny-ONNX` (about 28 MB). `MOONSHINE_DTYPE` defaults to `q8`. The cache folder is `MOONSHINE_CACHE_DIR`, or `HF_HOME` if you already use that.
+
+Moonshine is happiest with English. Captions include punctuation and capital letters, like `Good morning, everyone.`
+
+### Parakeet TDT (best local accuracy)
+
+Parakeet is the high-accuracy local engine. Set `SPEECH_METHOD=parakeet`. The first start can download `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8` into `models/parakeet` (or `PARAKEET_MODEL_DIR`). You can also point `PARAKEET_MODEL_URL` at another sherpa-onnx Parakeet tarball, such as a v3 multilingual build.
+
+If `npm install` skipped the optional `sherpa-onnx-node` package on your computer, the bot will tell you. Then run `npm install sherpa-onnx-node`, or pick Moonshine instead.
+
+### OpenAI, Groq, or a local server
+
+These engines send each clip to an OpenAI-style `/audio/transcriptions` address.
+
+```bash
+export SPEECH_METHOD=openai
+export OPENAI_API_KEY=sk-...
+# export OPENAI_MODEL=gpt-4o-mini-transcribe
+```
+
+Groq is a shortcut:
+
+```bash
+export SPEECH_METHOD=groq
+export GROQ_API_KEY=gsk-...
+```
+
+You can also use a local server such as speaches, faster-whisper-server, or whisper.cpp by setting `OPENAI_BASE_URL` (for example `http://127.0.0.1:8000/v1`). A key is optional when the server is on localhost. `*lang de` is sent along as the language hint.
 
 ### Faster-Whisper
 
@@ -147,13 +183,16 @@ npm start
 
 The first start downloads the model. `*lang de` switches the Whisper language. If you want a different Python, set `WHISPER_PYTHON`.
 
-### Wit.ai
+### Vosk (low-RAM fallback)
 
-1. Make an app at [wit.ai](https://wit.ai/) and copy the **Server Access Token**. An API key / token is a secret password that lets the bot talk to that service.
-2. Set `SPEECH_METHOD=witai` and `WITAI_TOK=...`.
-3. Change language with `*lang de`, or in the Wit.ai app settings.
+This repo already includes a small English model in `vosk_models/en`. Vosk uses less memory than Moonshine or Parakeet, so it is a good fallback on smaller machines.
 
-Wit.ai can send a few answers at once. The bot reads them and keeps the final caption. It waits about one second between requests.
+```bash
+export SPEECH_METHOD=vosk
+npm start
+```
+
+Want another language? Download a model from [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models), unpack it into `vosk_models/<code>` (for example `vosk_models/de`), then type `*lang de` or start with `SPEECH_LANG=de`.
 
 ### Google Cloud Speech
 
@@ -261,17 +300,25 @@ There is also `*hello`, a tiny “are you there?” check. The bot replies `hell
 <details>
 <summary><strong>⚙️ Settings (Optional)</strong></summary>
 
-You can leave these alone if Vosk + English is enough.
+You can leave these alone if Moonshine + English is enough.
 
 Environment variables beat `settings.json`. Copy `settings-sample.json` to `settings.json` for Node.js, or `.env.example` to `.env` for Docker Compose.
 
 | Setting | Default | What it means |
 | --- | --- | --- |
 | `DISCORD_TOK` | — | Your bot token. Required. |
-| `SPEECH_METHOD` | `vosk` | Which speech engine to use: `vosk`, `whisper`, `witai`, or `google`. |
+| `SPEECH_METHOD` | `moonshine` | Which speech engine to use: `moonshine`, `parakeet`, `openai`, `groq`, `whisper`, `vosk`, or `google`. |
 | `SPEECH_LANG` | `en-US` | Starting language, like `en`, `de`, or `de-DE`. |
-| `WITAI_TOK` | — | Wit.ai token. Required when `SPEECH_METHOD=witai`. |
-| `WITAI_API_URL` | `https://api.wit.ai/speech` | Wit.ai address. Change only if you know you need to. |
+| `MOONSHINE_MODEL` | `onnx-community/moonshine-base-ONNX` | Moonshine model name. `onnx-community/moonshine-tiny-ONNX` is smaller. |
+| `MOONSHINE_DTYPE` | `q8` | Moonshine number format. `q8` is the fast default. |
+| `MOONSHINE_CACHE_DIR` | `.cache/moonshine` | Where Moonshine stores the downloaded model. `HF_HOME` also works. |
+| `PARAKEET_MODEL_DIR` | `./models/parakeet` | Folder for the Parakeet model files. |
+| `PARAKEET_MODEL_URL` | sherpa-onnx Parakeet v2 int8 tarball | Download address if the model is not already on disk. |
+| `OPENAI_API_KEY` | — | Key for OpenAI or another remote OpenAI-style server. |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-style server address. Point this at localhost for a local server. |
+| `OPENAI_MODEL` | `gpt-4o-mini-transcribe` | Model name sent to the OpenAI-style server. |
+| `GROQ_API_KEY` | — | Groq key. Used when `SPEECH_METHOD=groq`. Falls back to `OPENAI_API_KEY`. |
+| `GROQ_MODEL` | `whisper-large-v3-turbo` | Groq model name. |
 | `GOOGLE_APPLICATION_CREDENTIALS` | `./gspeech_key.json` | Path to your Google key file. |
 | `GSPEECH_KEY` | — | Another name for the Google key path. |
 | `WHISPER_MODEL` | `base` | Faster-Whisper model size. Bigger can be more accurate and slower. |
@@ -281,7 +328,7 @@ Environment variables beat `settings.json`. Copy `settings-sample.json` to `sett
 | `SILENCE_MS` | `600` | How long a pause lasts before the bot treats a sentence as finished. |
 | `DEBUG` | off | Extra Discord.js logs if you set this. |
 
-`settings-sample.json` includes `DISCORD_TOK`, `WITAI_TOK`, `SPEECH_METHOD`, `SPEECH_LANG`, `GOOGLE_APPLICATION_CREDENTIALS`, and `IGNORE_BOT_AUDIO`.
+`settings-sample.json` includes `DISCORD_TOK`, `SPEECH_METHOD`, `SPEECH_LANG`, `GOOGLE_APPLICATION_CREDENTIALS`, and `IGNORE_BOT_AUDIO`. You can also put `moonshine_model` there if you like.
 
 Cloud engines skip clips shorter than 1 second or longer than 19 seconds. Every engine skips clips shorter than about 0.35 seconds.
 
@@ -322,11 +369,11 @@ flowchart LR
 
 ## 🐳 Docker
 
-Docker builds the bot from this repo. The default engine is Vosk with `SPEECH_LANG=en-US`.
+Docker builds the bot from this repo. The default engine is Moonshine with `SPEECH_LANG=en-US`. The first start downloads the Moonshine model.
 
 ```bash
 docker build -t discord-ears-bot .
-docker run --rm -e DISCORD_TOK="$DISCORD_TOK" -e SPEECH_METHOD=vosk discord-ears-bot
+docker run --rm -e DISCORD_TOK="$DISCORD_TOK" -e SPEECH_METHOD=moonshine discord-ears-bot
 ```
 
 Compose reads `.env` and currently forwards:
@@ -334,9 +381,11 @@ Compose reads `.env` and currently forwards:
 | Compose key | Default |
 | --- | --- |
 | `DISCORD_TOK` | empty |
-| `SPEECH_METHOD` | `vosk` |
+| `SPEECH_METHOD` | `moonshine` |
 | `SPEECH_LANG` | `en-US` |
-| `WITAI_TOK` | empty |
+| `MOONSHINE_MODEL` | `onnx-community/moonshine-base-ONNX` |
+| `OPENAI_API_KEY` | empty |
+| `GROQ_API_KEY` | empty |
 | `GOOGLE_APPLICATION_CREDENTIALS` | empty |
 | `IGNORE_BOT_AUDIO` | `true` |
 
@@ -345,7 +394,7 @@ cp .env.example .env   # then paste DISCORD_TOK
 docker compose up --build -d
 ```
 
-For Google Cloud, copy the key file into the container and set `GOOGLE_APPLICATION_CREDENTIALS` to that path inside the container. Faster-Whisper needs Python and `requirements.txt`. The default image is set up for Vosk.
+For Google Cloud, copy the key file into the container and set `GOOGLE_APPLICATION_CREDENTIALS` to that path inside the container. Faster-Whisper needs Python and `requirements.txt`. The default image is set up for Moonshine. Mount a folder if you want the downloaded models to stay around between container restarts.
 
 ### Keep it running with PM2
 
@@ -371,7 +420,7 @@ Keep Node at 22.12 or newer.
 npm test
 ```
 
-This runs **43** quick tests. You do not need a Discord token. They check audio conversion, captions, Vosk, commands, and startup errors.
+These quick tests do not need a Discord token. They check audio conversion, captions, Vosk, Moonshine, Parakeet, OpenAI-style servers, commands, and startup errors.
 
 CI on GitHub runs these tests on Node 22 and Node 24, then builds the Docker image.
 
@@ -410,9 +459,11 @@ The player bot says “good morning everyone.” DiscordEarsBot should caption t
 
 **Google login errors.** Point `GOOGLE_APPLICATION_CREDENTIALS` at a real service-account JSON file.
 
+**The first start sits on “downloading”.** Moonshine downloads about 63 MB once. Parakeet downloads a much larger model. Leave the bot running until the ready message shows up.
+
 **Vosk gives empty or wrong captions.** The included model is English. For German, add `vosk_models/de` and type `*lang de`. Super short clips are ignored.
 
-**Wit.ai returns nothing.** Check `WITAI_TOK` and the app language. The bot waits about one second between requests.
+**OpenAI or Groq returns an error.** Check the API key, model name, and `OPENAI_BASE_URL`. Local servers can skip the key when they run on localhost.
 
 **Whisper stops right away.** Install `requirements.txt` into `.venv`, or set `WHISPER_PYTHON` to a Python that can load Faster-Whisper.
 
@@ -422,7 +473,7 @@ The player bot says “good morning everyone.” DiscordEarsBot should caption t
 
 Issues and pull requests are welcome. Please keep `npm test` green.
 
-Original bot and accessibility mission: [Ilya Nevolin](https://github.com/inevolin) / [healzer](https://github.com/healzer). Modern Discord voice, encrypted calls, audio conversion, Whisper worker, and `*status`: [ScarVite](https://github.com/ScarVite) ([PR #14](https://github.com/inevolin/DiscordEarsBot/pull/14)). Wit.ai JSON parsing: [DoubleThoughtTheProgrammer](https://github.com/DoubleThoughtTheProgrammer) ([PR #10](https://github.com/inevolin/DiscordEarsBot/pull/10)). Extra Wit.ai notes from [PR #2](https://github.com/inevolin/DiscordEarsBot/pull/2) and [PR #12](https://github.com/inevolin/DiscordEarsBot/pull/12). discord.js 13 migration groundwork: [NVedsted](https://github.com/NVedsted) ([PR #9](https://github.com/inevolin/DiscordEarsBot/pull/9)).
+Original bot and accessibility mission: [Ilya Nevolin](https://github.com/inevolin) / [healzer](https://github.com/healzer). Modern Discord voice, encrypted calls, audio conversion, Whisper worker, and `*status`: [ScarVite](https://github.com/ScarVite) ([PR #14](https://github.com/inevolin/DiscordEarsBot/pull/14)). discord.js 13 migration groundwork: [NVedsted](https://github.com/NVedsted) ([PR #9](https://github.com/inevolin/DiscordEarsBot/pull/9)).
 
 ## License
 

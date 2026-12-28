@@ -71,7 +71,8 @@ describe('utterance segmentation', () => {
         const silence = generateSilenceStereo(0.2);
         assert.equal(shouldTranscribe(0.2, 'vosk').ok, false);
         assert.equal(shouldTranscribe(0.5, 'vosk').ok, true);
-        assert.equal(shouldTranscribe(0.5, 'witai').ok, false);
+        assert.equal(shouldTranscribe(0.5, 'openai').ok, false);
+        assert.equal(shouldTranscribe(0.5, 'groq').ok, false);
         assert.equal(shouldTranscribe(1.5, 'google').ok, true);
         assert.equal(shouldTranscribe(19.5, 'google').reason, 'too_long');
         assert.equal(shouldTranscribe(19.5, 'vosk').ok, true);

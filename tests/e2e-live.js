@@ -37,8 +37,19 @@ const REQUIRED = [
     'DISCORD_TEST_TEXT_CHANNEL_ID',
 ];
 
-const TRANSCRIPT_RE = /good\s+morning\s+everyone/i;
 const WARMUP_SILENCE_MS = 1500;
+
+function normalizeTranscript(text) {
+    return String(text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function transcriptMatchesGreeting(text) {
+    return normalizeTranscript(text).includes('good morning everyone');
+}
 
 function requireEnv() {
     const missing = REQUIRED.filter((key) => !process.env[key]);
@@ -124,7 +135,7 @@ async function main() {
             env: {
                 ...process.env,
                 DISCORD_TOK: process.env.DISCORD_TEST_TOKEN,
-                SPEECH_METHOD: process.env.SPEECH_METHOD || 'vosk',
+                SPEECH_METHOD: process.env.SPEECH_METHOD || 'moonshine',
                 SPEECH_LANG: process.env.SPEECH_LANG || 'en',
                 IGNORE_BOT_AUDIO: 'false',
             },
@@ -174,7 +185,7 @@ async function main() {
             playerChannel, playerClient, earsId, '*help', (text) => /\*join/.test(text) && /\*status/.test(text)
         ));
         commandReplies.push(await sendCommandAndWait(
-            playerChannel, playerClient, earsId, '*status', (text) => /Speech method/i.test(text)
+            playerChannel, playerClient, earsId, '*status', (text) => /Speech method/i.test(text), 120000
         ));
         commandReplies.push(await sendCommandAndWait(
             playerChannel, playerClient, earsId, '*lang', (text) => /Current language:/i.test(text)
@@ -205,11 +216,11 @@ async function main() {
         await withTimeout(entersState(player, AudioPlayerStatus.Playing, 10000), 10000, 'player start');
         await withTimeout(entersState(player, AudioPlayerStatus.Idle, 30000), 30000, 'player finish');
 
-        const deadline = Date.now() + 20000;
-        while (Date.now() < deadline && !transcripts.some((line) => TRANSCRIPT_RE.test(line))) {
+        const deadline = Date.now() + 30000;
+        while (Date.now() < deadline && !transcripts.some((line) => transcriptMatchesGreeting(line))) {
             await new Promise((r) => setTimeout(r, 500));
         }
-        if (!transcripts.some((line) => TRANSCRIPT_RE.test(line))) {
+        if (!transcripts.some((line) => transcriptMatchesGreeting(line))) {
             throw new Error('No expected transcript posted. Got: ' + JSON.stringify(transcripts));
         }
 
@@ -243,4 +254,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { main, waitUntilReady, prependSilence };
+module.exports = { main, waitUntilReady, prependSilence, normalizeTranscript, transcriptMatchesGreeting };

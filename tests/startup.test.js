@@ -24,7 +24,7 @@ describe('startup validation', () => {
 
     it('exits non-zero with a DISCORD_TOK error when started without a token', () => {
         const result = spawnSync(process.execPath, [path.join(__dirname, '..', 'index.js')], {
-            env: { ...process.env, DISCORD_TOK: '', SPEECH_METHOD: 'vosk', WITAI_TOK: '' },
+            env: { ...process.env, DISCORD_TOK: '', SPEECH_METHOD: 'vosk' },
             encoding: 'utf8',
             timeout: 15000,
         });

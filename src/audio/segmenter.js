@@ -16,7 +16,7 @@ function shouldTranscribe(durationSec, speechMethod) {
     if (durationSec < MIN_ANY_SECONDS) {
         return { ok: false, reason: 'too_short' };
     }
-    if (speechMethod === 'witai' || speechMethod === 'google') {
+    if (speechMethod === 'google' || speechMethod === 'openai' || speechMethod === 'groq') {
         if (durationSec < MIN_CLOUD_SECONDS) return { ok: false, reason: 'too_short' };
         if (durationSec > MAX_CLOUD_SECONDS) return { ok: false, reason: 'too_long' };
     }
