@@ -342,9 +342,9 @@ Cloud engines skip clips shorter than 1 second or longer than 19 seconds. Every 
 
 ```mermaid
 flowchart LR
-    A["Someone talks in Voice"] --> B["Bot listens (encrypted)"]
-    B --> C["Turns voice into text"]
-    C --> D["Posts captions in chat"]
+    A["Someone talks<br/>in Voice"] --> B["Bot listens<br/>(encrypted)"]
+    B --> C["Turns voice<br/>into text"]
+    C --> D["Posts captions<br/>in chat"]
 
     classDef voice fill:#5865F2,stroke:#3c45a5,color:#ffffff
     classDef listen fill:#7c3aed,stroke:#5b21b6,color:#ffffff
